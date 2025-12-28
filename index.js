@@ -3,7 +3,7 @@ const cors = require("cors");
 const morgan = require("morgan");
 const dotenv = require("dotenv");
 const path = require("path");
-const { connectDB } = require("./config/db");
+const { default: mongoose } = require("mongoose");
 
 dotenv.config();
 
@@ -18,32 +18,31 @@ app.use(morgan("dev"));
 app.use("/api/auth", require("./routes/authRoute"));
 app.use("/api/files", require("./routes/fileRoute"));
 
-/* -------------------- Serve Client -------------------- */
-const clientPath = path.resolve(__dirname, "client", "dist"); // <- Correct absolute path
-console.log("Serving client from:", clientPath);
 
-app.use(express.static(clientPath));
+app.use(express.static("client/dist"));
 
-app.get("*", (req, res) => {
-  res.sendFile(path.join(clientPath, "index.html"), (err) => {
-    if (err) {
-      console.error("Error sending index.html:", err);
-      res.status(500).send("index.html not found");
-    }
-  });
+app.use("/*", (req, res) => {
+  res.sendFile(path.join(path.resolve(), "client", "dist", "index.html"));
 });
 
-/* -------------------- Start Server -------------------- */
-const PORT = Number(process.env.PORT || 5000);
 
-(async () => {
+/* -------------------- Start Server -------------------- */
+const Connect = async () => {
   try {
-    await connectDB(process.env.MONGO_URI);
-    app.listen(PORT, () => {
-      console.log(`✅ Server running at http://localhost:${PORT}`);
+    mongoose.set("strictQuery", true);
+    await mongoose.connect(process.env.MONGO_URI, {
+      useNewUrlParser: true,
+      useUnifiedTopology: true,
     });
-  } catch (error) {
-    console.error("❌ Failed to start server:", error);
-    process.exit(1);
+    console.log("Connected to db!");
+  } catch (err) {
+    throw err;
   }
-})();
+};
+
+const PORT = process.env.PORT || 8500;
+
+app.listen(PORT, () => {
+  Connect();
+  console.log("Running");
+});
