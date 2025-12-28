@@ -2,7 +2,7 @@ import axios from "axios";
 
 // export const API_BASE = "http://localhost:5000";
 
-export const API_BASE = "https://smiudriveproject..onrender.com";
+export const API_BASE = "https://smiudrive.onrender.com";
 
 export function getToken() {
   return localStorage.getItem("token");

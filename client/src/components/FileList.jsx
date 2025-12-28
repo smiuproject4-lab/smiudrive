@@ -14,10 +14,47 @@ export default function FileList({ files, onChanged }) {
     }
   }
 
-  function download(id) {
-    // Browser will download because server sets Content-Disposition attachment
-    window.location.href = `${API_BASE}/api/files/${id}/download`;
+async function download(id) {
+  setMsg("");
+
+  try {
+    const token = localStorage.getItem("token"); // or wherever your JWT is stored
+
+    const res = await fetch(`${API_BASE}/api/files/${id}/download`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.error || "Download failed");
+    }
+
+    const blob = await res.blob();
+
+    // Try to get the filename from Content-Disposition
+    let filename = "file";
+    const disposition = res.headers.get("Content-Disposition");
+    if (disposition && disposition.includes("filename=")) {
+      filename = disposition.split("filename=")[1].replace(/"/g, "");
+    }
+
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.URL.revokeObjectURL(url);
+
+  } catch (err) {
+    console.error(err);
+    setMsg(err.message || "Download failed");
   }
+}
+
 
   return (
     <div>
