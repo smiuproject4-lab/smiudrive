@@ -19,7 +19,7 @@ app.use("/api/auth", require("./routes/authRoute"));
 app.use("/api/files", require("./routes/fileRoute"));
 
 /* -------------------- Serve Client -------------------- */
-const clientPath = path.resolve(__dirname, "..", "client", "dist"); // <- Correct absolute path
+const clientPath = path.resolve(__dirname, "client", "dist"); // <- Correct absolute path
 console.log("Serving client from:", clientPath);
 
 app.use(express.static(clientPath));
